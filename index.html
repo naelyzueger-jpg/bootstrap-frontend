@@ -1,16 +1,194 @@
-<html>
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Mein API Dashboard</title>
-        <link rel="stylesheet" href="styles.css" />
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
-    </head>
-    <body>
-        <h1>Mein API Dashboard</h1>
-        <button type="button" class="btn btn-outline-info">Info</button>
-        <a href="#" class="btn btn-primary disabled" tabindex="-1" role="button" aria-disabled="true">Primary link</a>
-        <script src="app.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-    </body>
+
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mein API Dashboard</title>
+
+    <!-- Bootstrap CSS -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+    <!-- Mein eigenes CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <nav class="navbar navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">
+                Mein API Dashboard
+            </a>
+        </div>
+    </nav>
+
+    <!-- HAUPTINHALT -->
+    <main class="container my-5">
+
+        <!-- Begrüssung -->
+        <section class="mb-5">
+            <h1 class="fw-bold">Willkommen im Dashboard!</h1>
+            <p class="text-secondary">
+                Entdecke verschiedene Informationen
+                aus unterschiedlichen APIs.
+            </p>
+        </section>
+
+        <!-- GRID MIT ALLEN CARDS -->
+        <div class="row g-4">
+
+            <!-- 1. KATZENBILD -->
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm">
+
+                    <div class="card-body">
+                        <h2 class="card-title h5">🐱 Katzenbilder</h2>
+                        <p class="card-text">
+                            Lade ein zufälliges Katzenbild.
+                        </p>
+
+                        <div id="katzenErgebnis"
+                             class="ergebnis-box mb-3">
+                            Hier erscheint das Katzenbild.
+                        </div>
+
+                        <button id="katzenButton"
+                                type="button"
+                                class="btn btn-primary">
+                            Bild laden
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- 2. BITCOIN -->
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm">
+
+                    <div class="card-body">
+                        <h2 class="card-title h5">₿ Bitcoin-Preis</h2>
+                        <p class="card-text">
+                            Aktueller Bitcoin-Preis in USD und CHF.
+                        </p>
+
+                        <div id="bitcoinErgebnis"
+                             class="ergebnis-box mb-3">
+                            USD: --
+                            <br>
+                            CHF: --
+                        </div>
+
+                        <button id="bitcoinButton"
+                                type="button"
+                                class="btn btn-primary">
+                            Preis laden
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- 3. WETTER -->
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm">
+
+                    <div class="card-body">
+                        <h2 class="card-title h5">☀️ Wetter</h2>
+                        <p class="card-text">
+                            Aktuelles Wetter für Zürich.
+                        </p>
+
+                        <div id="wetterErgebnis"
+                             class="ergebnis-box mb-3">
+                            Temperatur: -- °C
+                            <br>
+                            Wetter: --
+                        </div>
+
+                        <button id="wetterButton"
+                                type="button"
+                                class="btn btn-primary">
+                            Wetter laden
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- 4. LADESTATIONEN -->
+            <div class="col-12 col-md-6 col-lg-6">
+                <div class="card h-100 shadow-sm">
+
+                    <div class="card-body">
+                        <h2 class="card-title h5">⚡ Ladestationen</h2>
+                        <p class="card-text">
+                            Die 5 nächsten Ladestationen in Zürich.
+                        </p>
+
+                        <div id="ladeErgebnis"
+                             class="ergebnis-box mb-3">
+                            <p>1. Ladestation --</p>
+                            <p>2. Ladestation --</p>
+                            <p>3. Ladestation --</p>
+                            <p>4. Ladestation --</p>
+                            <p>5. Ladestation --</p>
+                        </div>
+
+                        <button id="ladeButton"
+                                type="button"
+                                class="btn btn-primary">
+                            Ladestationen laden
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- 5. KARTE -->
+            <div class="col-12 col-md-6 col-lg-6">
+                <div class="card h-100 shadow-sm">
+
+                    <div class="card-body">
+                        <h2 class="card-title h5">📍 Karte</h2>
+                        <p class="card-text">
+                            Zeige einen Kartenausschnitt von Zürich.
+                        </p>
+
+                        <div id="kartenErgebnis"
+                             class="ergebnis-box karten-box mb-3">
+                            Hier erscheint die Karte.
+                        </div>
+
+                        <button id="kartenButton"
+                                type="button"
+                                class="btn btn-primary">
+                            Karte anzeigen
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="text-center text-secondary py-4">
+        <p>Mein API Dashboard | Bootstrap 5</p>
+    </footer>
+
+    <!-- Bootstrap JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Mein JavaScript -->
+    <script src="app.js"></script>
+
+</body>
 </html>
