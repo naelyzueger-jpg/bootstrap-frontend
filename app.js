@@ -1,226 +1,361 @@
 
-/* =====================================
-   EINSTELLUNGEN
-===================================== */
 
-// Fester Standort: Zürich
-const latitude = 47.3769;
-const longitude = 8.5417;
+$(document).ready(function () {
 
-// API-Key für Open Charge Map
-// Hier später deinen eigenen Key eintragen
-const openChargeMapKey = "DEIN_API_KEY";
+    // Feste Koordinaten aus der Aufgabenstellung
+    const LAT = 47.3769;
+    const LON = 8.5417;
+
+    const WINT_LAT = 47.4988;
+    const WINT_LON = 8.7237;
+
+    // Die Karte wird erst beim Klicken erstellt
+    let karte = null;
+    let kartenMarker = null;
+
+    // -----------------------------------
+    // 1. KATZENBILD
+    // -----------------------------------
+
+    $("#katzenButton").on("click", function () {
+
+        $("#katzenErgebnis").text("Bild wird geladen...");
+
+        $.getJSON("https://api.thecatapi.com/v1/images/search")
+            .done(function (daten) {
+
+                const bildUrl = daten[0].url;
+
+                const bild = $("<img>")
+                    .attr("src", bildUrl)
+                    .attr("alt", "Zufälliges Katzenbild")
+                    .addClass("img-fluid rounded");
+
+                $("#katzenErgebnis").empty().append(bild);
+
+            })
+            .fail(function () {
+                $("#katzenErgebnis").text(
+                    "Das Katzenbild konnte nicht geladen werden."
+                );
+            });
+
+    });
 
 
-/* =====================================
-   1. KATZENBILDER
-===================================== */
+    // -----------------------------------
+    // 2. BITCOIN
+    // -----------------------------------
 
-document.getElementById("katzenButton").addEventListener("click", async function () {
+    $("#bitcoinButton").on("click", function () {
 
-    const ergebnis = document.getElementById("katzenErgebnis");
+        $("#bitcoinErgebnis").text("Preis wird geladen...");
 
-    ergebnis.textContent = "Katzenbild wird geladen...";
+        const url = "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd,chf";
 
-    try {
-        // Anfrage an die Katzen-API
-        const response = await fetch(
-            "https://api.thecatapi.com/v1/images/search"
+        $.getJSON(url)
+            .done(function (daten) {
+
+                const usd = daten.bitcoin.usd;
+                const chf = daten.bitcoin.chf;
+
+                const usdText = usd.toLocaleString("en-US", {
+                    style: "currency",
+                    currency: "USD"
+                });
+
+                const chfText = chf.toLocaleString("de-CH", {
+                    style: "currency",
+                    currency: "CHF"
+                });
+
+                $("#bitcoinErgebnis").html(`
+                    <h4>${usdText}</h4>
+                    <h4>${chfText}</h4>
+                `);
+
+            })
+            .fail(function () {
+                $("#bitcoinErgebnis").text(
+                    "Bitcoin-Preis konnte nicht geladen werden."
+                );
+            });
+
+    });
+
+
+
+    // -----------------------------------
+    // 3. WETTER ZÜRICH
+    // -----------------------------------
+
+    $("#wetterButton").on("click", function () {
+
+        $("#wetterErgebnis").text("Wetter wird geladen...");
+
+        const url =
+            `https://api.open-meteo.com/v1/forecast` +
+            `?latitude=${LAT}` +
+            `&longitude=${LON}` +
+            `&daily=temperature_2m_max,temperature_2m_min,precipitation_sum` +
+            `&forecast_days=1` +
+            `&timezone=Europe/Zurich`;
+
+        $.getJSON(url)
+            .done(function (daten) {
+
+                const max = daten.daily.temperature_2m_max[0];
+                const min = daten.daily.temperature_2m_min[0];
+                const regen = daten.daily.precipitation_sum[0];
+
+                $("#wetterErgebnis").html(`
+                    <p><strong>Ort:</strong> Zürich, CH</p>
+                    <p><strong>Heute:</strong></p>
+                    <p>🌡️ Tmax: ${max} °C</p>
+                    <p>❄️ Tmin: ${min} °C</p>
+                    <p>🌧️ Niederschlag: ${regen} mm</p>
+                `);
+
+            })
+            .fail(function () {
+                $("#wetterErgebnis").text(
+                    "Wetterdaten konnten nicht geladen werden."
+                );
+            });
+
+    });
+
+
+
+    // -----------------------------------
+    // 4. LADESTATIONEN WINTERTHUR
+    // -----------------------------------
+
+    const ladeUrl =
+        "https://data.geo.admin.ch/ch.bfe.ladestellen-elektromobilitaet/data/ch.bfe.ladestellen-elektromobilitaet.json";
+
+    // Entfernung zwischen zwei Koordinaten in km
+    function berechneEntfernung(lat1, lon1, lat2, lon2) {
+        const R = 6371;
+
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
+
+        const a =
+            Math.sin(dLat / 2) ** 2 +
+            Math.cos(lat1 * Math.PI / 180) *
+            Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLon / 2) ** 2;
+
+        return 2 * R * Math.atan2(
+            Math.sqrt(a),
+            Math.sqrt(1 - a)
+        );
+    }
+
+    // Koordinaten aus OICP-Daten lesen
+    function leseKoordinaten(eintrag) {
+        const geo = eintrag.GeoCoordinates || {};
+
+        // Google-Format: "47.5 8.7"
+        if (geo.Google?.Coordinates) {
+            const teile = geo.Google.Coordinates
+                .trim()
+                .split(/[,\s]+/)
+                .map(Number);
+
+            return {
+                lat: teile[0],
+                lon: teile[1]
+            };
+        }
+
+        // Alternatives Koordinatenformat
+        const dezimal = geo.DecimalDegree;
+
+        if (dezimal) {
+            return {
+                lat: Number(dezimal.Latitude),
+                lon: Number(dezimal.Longitude)
+            };
+        }
+
+        return { lat: NaN, lon: NaN };
+    }
+
+    $("#ladeButton").on("click", function () {
+
+        $("#ladeErgebnis").text(
+            "Ladestationen werden geladen..."
         );
 
-        if (!response.ok) {
-            throw new Error("Katzenbild konnte nicht geladen werden.");
+        $.getJSON(ladeUrl)
+            .done(function (daten) {
+
+                // Betreiber-Datensätze ermitteln
+                let betreiber = Array.isArray(daten)
+                    ? daten
+                    : daten.EVSEData || [];
+
+                if (!Array.isArray(betreiber)) {
+                    betreiber = [betreiber];
+                }
+
+                const stationen = [];
+
+                betreiber.forEach(function (operator) {
+
+                    const eintraege =
+                        operator.EVSEDataRecord ||
+                        operator.EvseDataRecord || [];
+
+                    eintraege.forEach(function (eintrag) {
+
+                        const pos = leseKoordinaten(eintrag);
+
+                        if (!Number.isFinite(pos.lat) ||
+                            !Number.isFinite(pos.lon)) {
+                            return;
+                        }
+
+                        const entfernung = berechneEntfernung(
+                            WINT_LAT,
+                            WINT_LON,
+                            pos.lat,
+                            pos.lon
+                        );
+
+                        const name =
+                            eintrag.ChargingStationNames?.[0]?.value ||
+                            operator.OperatorName ||
+                            "Ladestation";
+
+                        const adresse = eintrag.Address || {};
+
+                        stationen.push({
+                            name: name,
+                            ort: adresse.City || "Unbekannt",
+                            lat: pos.lat,
+                            lon: pos.lon,
+                            entfernung: entfernung
+                        });
+
+                    });
+                });
+
+                // Nächste Stationen zuerst
+                stationen.sort(function (a, b) {
+                    return a.entfernung - b.entfernung;
+                });
+
+                // Mehrere Ladepunkte am selben Standort
+                // nur einmal anzeigen
+                const gesehen = new Set();
+
+                const naechste = stationen.filter(function (s) {
+                    const schluessel =
+                        s.lat.toFixed(5) + "," +
+                        s.lon.toFixed(5);
+
+                    if (gesehen.has(schluessel)) {
+                        return false;
+                    }
+
+                    gesehen.add(schluessel);
+                    return true;
+                }).slice(0, 5);
+
+                const liste = $("<ol>")
+                    .addClass("list-group list-group-numbered");
+
+                naechste.forEach(function (station) {
+
+                    const element = $("<li>")
+                        .addClass("list-group-item");
+
+                    const titel = $("<strong>")
+                        .text(station.name);
+
+                    const details = $("<div>")
+                        .addClass("small text-secondary")
+                        .text(
+                            station.ort + " – " +
+                            station.entfernung.toFixed(2) + " km"
+                        );
+
+                    element.append(titel, details);
+                    liste.append(element);
+                });
+
+                if (naechste.length === 0) {
+                    $("#ladeErgebnis").text(
+                        "Keine Ladestationen gefunden."
+                    );
+                    return;
+                }
+
+                $("#ladeErgebnis").empty().append(liste);
+
+            })
+            .fail(function () {
+                $("#ladeErgebnis").text(
+                    "Ladestationen konnten nicht geladen werden."
+                );
+            });
+
+    });
+
+
+
+    // -----------------------------------
+    // 5. KARTE
+    // -----------------------------------
+
+    $("#kartenButton").on("click", function () {
+
+        // Karte nur einmal erstellen
+        if (karte === null) {
+
+            $("#kartenErgebnis").empty();
+
+            karte = L.map("kartenErgebnis").setView(
+                [LAT, LON],
+                13
+            );
+
+            // Schweizer Landeskarten
+            L.tileLayer(
+                "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg",
+                {
+                    maxZoom: 18,
+                    attribution: "© swisstopo"
+                }
+            ).addTo(karte);
+
+            // Marker für Zürich
+            kartenMarker = L.marker([LAT, LON])
+                .addTo(karte)
+                .bindPopup("Zürich, Schweiz")
+                .openPopup();
+
+        } else {
+
+            // Bei erneutem Klicken wieder Zürich zeigen
+            karte.setView([LAT, LON], 13);
+
+            kartenMarker
+                .setLatLng([LAT, LON])
+                .bindPopup("Zürich, Schweiz")
+                .openPopup();
         }
 
-        // JSON-Daten auslesen
-        const daten = await response.json();
+        // Leaflet soll die Grösse neu berechnen
+        setTimeout(function () {
+            karte.invalidateSize();
+        }, 100);
 
-        // Neues Bild erstellen
-        const bild = document.createElement("img");
-
-        bild.src = daten[0].url;
-        bild.alt = "Zufälliges Katzenbild";
-        bild.className = "img-fluid rounded";
-
-        // Platzhalter durch Bild ersetzen
-        ergebnis.replaceChildren(bild);
-
-    } catch (error) {
-        ergebnis.textContent = "Fehler beim Laden des Katzenbildes.";
-        console.error(error);
-    }
-
-});
+    });
 
 
-/* =====================================
-   2. BITCOIN-PREIS
-===================================== */
+}); // Ende von $(document).ready(...)
 
-document.getElementById("bitcoinButton").addEventListener("click", async function () {
-
-    const ergebnis = document.getElementById("bitcoinErgebnis");
-
-    ergebnis.textContent = "Bitcoin-Preis wird geladen...";
-
-    try {
-        // Bitcoin-Preis in USD und CHF abrufen
-        const response = await fetch(
-            "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd,chf"
-        );
-
-        if (!response.ok) {
-            throw new Error("Bitcoin-Preis konnte nicht geladen werden.");
-        }
-
-        const daten = await response.json();
-
-        const usd = daten.bitcoin.usd;
-        const chf = daten.bitcoin.chf;
-
-        // Zahlen formatieren
-        const usdFormatiert = usd.toLocaleString("de-CH");
-        const chfFormatiert = chf.toLocaleString("de-CH");
-
-        // Werte im HTML anzeigen
-        ergebnis.innerHTML = `
-            <strong>USD:</strong> $${usdFormatiert}<br>
-            <strong>CHF:</strong> CHF ${chfFormatiert}
-        `;
-
-    } catch (error) {
-        ergebnis.textContent = "Fehler beim Laden des Bitcoin-Preises.";
-        console.error(error);
-    }
-
-});
-
-
-/* =====================================
-   3. WETTER
-===================================== */
-
-document.getElementById("wetterButton").addEventListener("click", async function () {
-
-    const ergebnis = document.getElementById("wetterErgebnis");
-
-    ergebnis.textContent = "Wetter wird geladen...";
-
-    try {
-        // Wetterdaten für Zürich abrufen
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code`;
-
-        const response = await fetch(url);
-
-        if (!response.ok) {
-            throw new Error("Wetter konnte nicht geladen werden.");
-        }
-
-        const daten = await response.json();
-
-        const temperatur = daten.current.temperature_2m;
-        const luftfeuchtigkeit = daten.current.relative_humidity_2m;
-        const wind = daten.current.wind_speed_10m;
-
-        // Wetter im HTML anzeigen
-        ergebnis.innerHTML = `
-            <strong>Ort:</strong> Zürich<br>
-            <strong>Temperatur:</strong> ${temperatur} °C<br>
-            <strong>Luftfeuchtigkeit:</strong> ${luftfeuchtigkeit} %<br>
-            <strong>Wind:</strong> ${wind} km/h
-        `;
-
-    } catch (error) {
-        ergebnis.textContent = "Fehler beim Laden des Wetters.";
-        console.error(error);
-    }
-
-});
-
-
-/* =====================================
-   4. STROM-LADESTATIONEN
-===================================== */
-
-document.getElementById("ladeButton").addEventListener("click", async function () {
-
-    const ergebnis = document.getElementById("ladeErgebnis");
-
-    ergebnis.textContent = "Ladestationen werden geladen...";
-
-    try {
-        // Open Charge Map API
-        const url = `https://api.openchargemap.io/v3/poi/?output=json&latitude=${latitude}&longitude=${longitude}&distance=10&distanceunit=KM&maxresults=5&key=${encodeURIComponent(openChargeMapKey)}`;
-
-        const response = await fetch(url);
-
-        if (!response.ok) {
-            throw new Error("Ladestationen konnten nicht geladen werden.");
-        }
-
-        const daten = await response.json();
-
-        // Ergebnisbereich leeren
-        ergebnis.innerHTML = "";
-
-        if (daten.length === 0) {
-            ergebnis.textContent = "Keine Ladestationen gefunden.";
-            return;
-        }
-
-        // Liste erstellen
-        const liste = document.createElement("ol");
-
-        daten.forEach(function (station) {
-
-            const eintrag = document.createElement("li");
-
-            // Stationsname oder Adresse
-            const name = station.AddressInfo.Title || "Unbekannte Station";
-
-            const adresse = station.AddressInfo.AddressLine1 || "";
-
-            eintrag.textContent = `${name} - ${adresse}`;
-
-            liste.appendChild(eintrag);
-
-        });
-
-        ergebnis.appendChild(liste);
-
-    } catch (error) {
-        ergebnis.textContent = "Fehler beim Laden der Ladestationen. Prüfe deinen API-Key.";
-        console.error(error);
-    }
-
-});
-
-
-/* =====================================
-   5. KARTE
-===================================== */
-
-document.getElementById("kartenButton").addEventListener("click", function () {
-
-    const ergebnis = document.getElementById("kartenErgebnis");
-
-    // Kartenausschnitt um Zürich
-    const bbox = "8.50,47.35,8.58,47.40";
-
-    // OpenStreetMap als eingebettete Karte
-    const kartenUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${latitude},${longitude}`;
-
-    // iframe erstellen
-    const karte = document.createElement("iframe");
-
-    karte.src = kartenUrl;
-    karte.width = "100%";
-    karte.height = "300";
-    karte.style.border = "0";
-    karte.title = "Karte von Zürich";
-    karte.loading = "lazy";
-
-    // Platzhalter ersetzen
-    ergebnis.replaceChildren(karte);
-
-});
