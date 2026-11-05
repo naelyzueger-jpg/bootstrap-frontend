@@ -1,9 +1,9 @@
 
 /* Allgemeine Farben */
 :root {
-    --bs-primary: #6554c0;
+    --bs-primary: #f299d0;
     --bs-primary-rgb: 101, 84, 192;
-    --dashboard-bg: #f5f3ff;
+    --dashboard-bg: #c8dfe0;
 }
 
 /* Hintergrund der Webseite */
@@ -59,6 +59,6 @@ body {
 }
 
 .btn-primary:hover {
-    background-color: #4e3ca5;
-    border-color: #4e3ca5;
+    background-color: #dc87b8;
+    border-color: #de2e7d;
 }
