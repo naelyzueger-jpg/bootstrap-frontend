@@ -5,8 +5,10 @@ const WINT_LAT = 47.4988;
 const WINT_LON = 8.7237;
 const CHARGERS_API = "https://data.geo.admin.ch/ch.bfe.ladestellen-elektromobilitaet/data/ch.bfe.ladestellen-elektromobilitaet_de.json";
 
+
 let map;
 let markers = L.layerGroup();
+let gymMarkers = L.layerGroup();
 let searchPoint = { lat: WINT_LAT, lon: WINT_LON, label: "Winterthur" };
 let chargersCache = null;
 
@@ -112,22 +114,108 @@ function loadMusic() {
 
 // 5. Karte (Leaflet) und Ortssuche über die Schweizer GeoAdmin-API
 
-function initMap() {
-  // Karte auf Winterthur zentrieren
-  map = L.map("map").setView([WINT_LAT, WINT_LON], 12);
 
-  // Schweizer Karte von swisstopo (GeoAdmin)
+function initMap() {
+  map = L.map("map", {
+    scrollWheelZoom: false,
+    minZoom: 7,
+    maxZoom: 18
+  }).setView([WINT_LAT, WINT_LON], 11);
+
   L.tileLayer(
     "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg",
     {
-      attribution: '&copy; swisstopo',
-      maxZoom: 19
+      attribution: "&copy; swisstopo",
+      maxZoom: 18,
+      maxNativeZoom: 18
     }
   ).addTo(map);
 
-  // Marker auf der Karte anzeigen
   markers.addTo(map);
+
+  // Gym-Marker anzeigen, falls vorhanden
+  if (typeof gymMarkers !== "undefined") {
+    gymMarkers.addTo(map);
+  }
+
+  setTimeout(() => map.invalidateSize(), 200);
 }
+
+
+function centerMap(lat, lon, label, zoom = 12) {
+  if (!map) return;
+
+  map.invalidateSize();
+  map.setView([lat, lon], zoom);
+
+  L.popup()
+    .setLatLng([lat, lon])
+    .setContent($("<div>").text(label).html())
+    .openOn(map);
+
+  $("#map-status").text("Karte: " + label);
+}
+
+function searchSwissLocation(query) {
+  return $.getJSON(
+    "https://api3.geo.admin.ch/rest/services/ech/SearchServer",
+    {
+      searchText: query,
+      type: "locations",
+      limit: 20
+    }
+  );
+}
+
+function getSwissPoint(response, postalOnly = false) {
+  const results = response.results || [];
+
+  const hit = (
+    postalOnly
+      ? results.find(r => r.attrs?.origin === "zipcode")
+      : null
+  ) || results[0];
+
+  const a = hit?.attrs;
+
+  if (!a || !Number.isFinite(Number(a.lat)) ||
+      !Number.isFinite(Number(a.lon))) {
+    throw new Error("Ort nicht gefunden");
+  }
+
+  return {
+    lat: Number(a.lat),
+    lon: Number(a.lon),
+    label: $("<div>")
+      .html(a.label || a.detail || "Ort")
+      .text()
+  };
+}
+
+function loadPlace() {
+  const q = $("#place").val().trim();
+
+  if (!q) {
+    $("#map-status").text("Bitte einen Ort eingeben.");
+    return;
+  }
+
+  $("#map-status").text("Ort wird gesucht ...");
+
+  searchSwissLocation(q)
+    .done(function(data) {
+      try {
+        const p = getSwissPoint(data);
+        centerMap(p.lat, p.lon, p.label, 12);
+      } catch (e) {
+        $("#map-status").text("Ort nicht gefunden.");
+      }
+    })
+    .fail(function() {
+      $("#map-status").text("Ortssuche nicht verfügbar.");
+    });
+}
+
 
 
 // 6. Ladestationen: GeoJSON des BFE, 5 nächste Punkte nach Haversine-Distanz
@@ -174,6 +262,37 @@ function loadStationsByPostalCode() {
     catch(e){showError("#stations-result","PLZ nicht gefunden.")}
   }).fail(()=>showError("#stations-result","PLZ-Suche nicht erreichbar."));
 }
+
+const officialGyms = [
+  {
+    name: "ACTIV FITNESS Winterthur Archhöfe",
+    address: "Archplatz 4, 8400 Winterthur",
+    url: "https://www.activfitness.ch/studios/activ-fitness-winterthur-archhoefe/",
+    hours: [
+      "08:00–21:30",
+      "06:30–21:30",
+      "06:30–21:30",
+      "06:30–21:30",
+      "08:00–21:30",
+      "09:00–17:00",
+      "09:00–17:00"
+    ]
+  },
+  {
+    name: "ACTIV FITNESS Winterthur WIN4",
+    address: "Grüzefeldstrasse 32, 8400 Winterthur",
+    url: "https://www.activfitness.ch/studios/activ-fitness-winterthur-win4/",
+    hours: [
+      "06:30–21:30",
+      "08:00–21:30",
+      "06:30–21:30",
+      "08:00–21:30",
+      "06:30–21:30",
+      "09:00–17:00",
+      "09:00–17:00"
+    ]
+  }
+];
 
 // 7. Nächstes Aktiv Fitness via OpenStreetMap / Overpass
 function loadFitness() {
