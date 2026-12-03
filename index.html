@@ -1,40 +1,550 @@
 <!DOCTYPE html>
 <html lang="de-CH">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f5f7">
+
   <title>Daily — Dein smartes Dashboard</title>
+
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-  <nav class="global-nav"><div class="nav-inner"><a href="#start" class="brand">● daily.</a><div class="nav-links"><a href="#wetter">Wetter</a><a href="#entdecken">Entdecken</a><a href="#karte-bereich">Karte</a></div><span class="nav-end">Dein Tag. Einfacher.</span></div></nav>
-  <div class="sub-nav"><div class="nav-inner"><strong>Daily Dashboard</strong><a class="small-button" href="#entdecken">Features entdecken</a></div></div>
 
-  <header class="hero" id="start"><div class="container hero-inner"><span class="eyebrow">DEIN ALLTAG. NEU GEDACHT.</span><h1>Alles, was du brauchst.<br>Auf einen Blick.</h1><p>Wetter, Musik, Fitness, Mobilität und kleine Glücksmomente. An einem Ort.</p><a href="#wetter" class="button">Jetzt entdecken</a><div class="hero-orb" aria-hidden="true"><div class="orb-circle">d.</div><span>Ein Dashboard. Viele Möglichkeiten.</span></div></div></header>
+<body>
+
+  <!-- NAVIGATION -->
+  <nav class="global-nav">
+    <div class="nav-inner">
+
+      <a href="#start" class="brand">● daily.</a>
+
+      <div class="nav-links">
+        <a href="#wetter">Wetter</a>
+        <a href="#entdecken">Entdecken</a>
+        <a href="#karte-bereich">Karte</a>
+        <button class="nav-bewerbung" type="button"
+          onclick="document.getElementById('bewerbung-dialog').showModal()">
+          Bewerbung
+        </button>
+      </div>
+
+      <span class="nav-end">Dein Tag. Einfacher.</span>
+
+    </div>
+  </nav>
+
+  <!-- UNTERE NAVIGATION -->
+  <div class="sub-nav">
+    <div class="nav-inner">
+      <strong>Daily Dashboard</strong>
+      <a class="small-button" href="#entdecken">
+        Features entdecken
+      </a>
+    </div>
+  </div>
+
+
+  <!-- STARTSEITE -->
+  <header class="hero" id="start">
+    <div class="container hero-inner">
+
+      <span class="eyebrow">DEIN ALLTAG. NEU GEDACHT.</span>
+
+      <h1>
+        Alles, was du brauchst.<br>
+        Auf einen Blick.
+      </h1>
+
+      <p>
+        Wetter, Musik, Fitness, Mobilität und kleine Glücksmomente.
+        An einem Ort.
+      </p>
+
+      <a href="#wetter" class="button">
+        Jetzt entdecken
+      </a>
+
+      <div class="hero-orb" aria-hidden="true">
+        <div class="orb-circle">d.</div>
+        <span>Ein Dashboard. Viele Möglichkeiten.</span>
+      </div>
+
+    </div>
+  </header>
+
 
   <main>
-    <section class="section section-soft" id="wetter"><div class="container"><div class="section-heading"><span class="eyebrow">SMARTES WETTER</span><h2>Gut vorbereitet. Jeden Tag.</h2><p>Aktuelles Wetter in Zürich mit persönlichen Ideen für deinen Tag.</p></div>
-      <div class="weather-layout"><article class="panel weather-main"><div class="panel-top"><span class="kicker">Zürich, Schweiz</span><span class="tag">Live-Daten</span></div><div id="weather-summary" aria-live="polite"><div class="temperature">--°</div><p>Wetter laden, um die Prognose zu sehen.</p></div><button id="btn-weather" class="button">Wetter abrufen</button></article>
-      <article class="panel weather-advice"><div class="panel-top"><span class="kicker">DEIN TAGESBEGLEITER</span><span class="weather-symbol" aria-hidden="true">☀</span></div><h3>Was passt heute?</h3><div class="advice-block"><span>Outfit</span><p id="outfit">Noch keine Empfehlung.</p></div><div class="advice-block"><span>Aktivität</span><p id="activity">Noch keine Empfehlung.</p></div><div class="advice-block"><span>Wetterhinweis</span><p id="weather-alert">Noch keine Wetterdaten.</p></div></article></div>
-      <article class="panel chart-panel"><div class="panel-top"><h3>Die nächsten 5 Tage</h3><span class="muted">Temperatur & Niederschlag</span></div><div id="weather-chart" class="chart" aria-label="Wetterdiagramm"></div></article>
-    </div></section>
 
-    <section class="section" id="entdecken"><div class="container"><div class="section-heading"><span class="eyebrow">ENTDECKEN</span><h2>Für alles, was dich bewegt.</h2><p>Ein Knopfdruck genügt.</p></div><div class="feature-grid">
-      <article class="feature-card feature-dark"><span class="eyebrow">BITCOIN</span><h3>Der Kurs.<br>In Echtzeit.</h3><div id="bitcoin-result" class="result-large" aria-live="polite">Noch kein Kurs geladen.</div><button id="btn-bitcoin" class="button">Kurs abrufen</button></article>
-      <article class="feature-card cat-card"><span class="eyebrow">KLEINER GLÜCKSMOMENT</span><h3>Eine Katze.<br>Ein Lächeln.</h3><div id="cat-result" class="cat-result" aria-live="polite"><span>Hier erscheint dein Katzenbild.</span></div><button id="btn-cat" class="button">Neue Katze zeigen</button></article>
-      <article class="feature-card music-card"><span class="eyebrow">MUSIC FOR YOUR MOOD</span><h3>Deine Stimmung.<br>Dein Sound.</h3><label for="mood">Wie fühlst du dich gerade?</label><select id="mood"><option value="happy">😊 Glücklich</option><option value="calm">🌿 Entspannt</option><option value="energy">⚡ Voller Energie</option><option value="sad">🌧 Nachdenklich</option><option value="focus">🎧 Konzentriert</option></select><button id="btn-music" class="button">Songs empfehlen</button><div id="music-result" class="stacked-results" aria-live="polite">Wähle deine Stimmung.</div></article>
-      <article class="feature-card fitness-card"><span class="eyebrow">FITNESS FINDER</span><h3>Dein nächstes<br>Aktiv Fitness.</h3><p>Suche das nächstgelegene Studio. Mit Standortfreigabe noch genauer.</p><button id="btn-fitness" class="button">Nächstes Gym finden</button><div id="fitness-result" class="stacked-results" aria-live="polite">Startpunkt: Winterthur.</div></article>
-    </div></div></section>
+    <!-- ===================================== -->
+    <!-- 1. WETTER DASHBOARD -->
+    <!-- ===================================== -->
 
-    <section class="section section-soft" id="karte-bereich"><div class="container"><div class="section-heading"><span class="eyebrow">UNTERWEGS</span><h2>Alles in deiner Nähe.</h2><p>Finde Ladestationen und entdecke Orte direkt auf der Karte.</p></div><div class="map-layout"><article class="panel station-panel"><h3>5 nächste Ladestationen</h3><p class="muted">Ausgangspunkt: Winterthur oder deine gewählte PLZ</p><div class="inline-form"><input id="plz" type="text" inputmode="numeric" maxlength="4" placeholder="PLZ, z. B. 8400" aria-label="Schweizer Postleitzahl"><button id="btn-plz" class="button button-small">PLZ suchen</button></div><button id="btn-stations" class="button button-outline">Bei Winterthur suchen</button><div id="stations-result" class="station-results" aria-live="polite">Noch keine Ladestationen geladen.</div></article>
-      <article class="panel map-panel"><div class="map-header"><h3>Deine Karte</h3><div class="inline-form"><input id="place" type="text" placeholder="Ort, z. B. Bern" aria-label="Ort suchen"><button id="btn-place" class="button button-small">Ort suchen</button></div></div><div id="map" role="application" aria-label="Interaktive Karte der Schweiz"></div><p id="map-status" class="muted small" aria-live="polite">Karte zentriert auf Winterthur. Klicke auf eine Ladestation für Details.</p></article></div></div></section>
+    <section class="section section-soft" id="wetter">
+      <div class="container">
+
+        <div class="section-heading">
+          <span class="eyebrow">SMARTES WETTER</span>
+          <h2>Gut vorbereitet. Jeden Tag.</h2>
+          <p>
+            Aktuelles Wetter in Zürich mit persönlichen Ideen
+            für deinen Tag.
+          </p>
+        </div>
+
+        <div class="weather-layout">
+
+          <!-- AKTUELLES WETTER -->
+          <article class="panel weather-main">
+
+            <div class="panel-top">
+              <span class="kicker">Zürich, Schweiz</span>
+              <span class="tag">Live-Daten</span>
+            </div>
+
+            <div id="weather-summary" aria-live="polite">
+              <div class="temperature">--°</div>
+              <p>Wetter laden, um die Prognose zu sehen.</p>
+            </div>
+
+            <button id="btn-weather" class="button">
+              Wetter abrufen
+            </button>
+
+          </article>
+
+
+          <!-- WETTER EMPFEHLUNGEN -->
+          <article class="panel weather-advice">
+
+            <div class="panel-top">
+              <span class="kicker">DEIN TAGESBEGLEITER</span>
+              <span class="weather-symbol" aria-hidden="true">☀</span>
+            </div>
+
+            <h3>Was passt heute?</h3>
+
+            <div class="advice-block">
+              <span>Outfit</span>
+              <p id="outfit">Noch keine Empfehlung.</p>
+            </div>
+
+            <div class="advice-block">
+              <span>Aktivität</span>
+              <p id="activity">Noch keine Empfehlung.</p>
+            </div>
+
+            <div class="advice-block">
+              <span>Wetterhinweis</span>
+              <p id="weather-alert">Noch keine Wetterdaten.</p>
+            </div>
+
+          </article>
+
+        </div>
+
+
+        <!-- WETTER DIAGRAMM -->
+        <article class="panel chart-panel">
+
+          <div class="panel-top">
+            <h3>Die nächsten 5 Tage</h3>
+            <span class="muted">Temperatur & Niederschlag</span>
+          </div>
+
+          <div id="weather-chart" class="chart" aria-label="Wetterdiagramm">
+          </div>
+
+        </article>
+
+      </div>
+    </section>
+
+
+    <!-- ===================================== -->
+    <!-- 2. FEATURES ENTDECKEN -->
+    <!-- ===================================== -->
+
+    <section class="section" id="entdecken">
+      <div class="container">
+
+        <div class="section-heading">
+          <span class="eyebrow">ENTDECKEN</span>
+          <h2>Für alles, was dich bewegt.</h2>
+          <p>Ein Knopfdruck genügt.</p>
+        </div>
+
+        <div class="feature-grid">
+
+          <!-- BITCOIN -->
+          <article class="feature-card feature-dark">
+
+            <span class="eyebrow">BITCOIN</span>
+
+            <h3>
+              Der Kurs.<br>
+              In Echtzeit.
+            </h3>
+
+            <div id="bitcoin-result" class="result-large" aria-live="polite">
+              Noch kein Kurs geladen.
+            </div>
+
+            <button id="btn-bitcoin" class="button">
+              Kurs abrufen
+            </button>
+
+          </article>
+
+
+          <!-- KATZENBILD -->
+          <article class="feature-card cat-card">
+
+            <span class="eyebrow">KLEINER GLÜCKSMOMENT</span>
+
+            <h3>
+              Eine Katze.<br>
+              Ein Lächeln.
+            </h3>
+
+            <div id="cat-result" class="cat-result" aria-live="polite">
+              <span>Hier erscheint dein Katzenbild.</span>
+            </div>
+
+            <button id="btn-cat" class="button">
+              Neue Katze zeigen
+            </button>
+
+          </article>
+
+
+          <!-- MUSIK NACH STIMMUNG -->
+          <article class="feature-card music-card">
+
+            <span class="eyebrow">MUSIC FOR YOUR MOOD</span>
+
+            <h3>
+              Deine Stimmung.<br>
+              Dein Sound.
+            </h3>
+
+            <label for="mood">
+              Wie fühlst du dich gerade?
+            </label>
+
+            <select id="mood">
+              <option value="happy">😊 Glücklich</option>
+              <option value="calm">🌿 Entspannt</option>
+              <option value="energy">⚡ Voller Energie</option>
+              <option value="sad">🌧 Nachdenklich</option>
+              <option value="focus">🎧 Konzentriert</option>
+            </select>
+
+            <button id="btn-music" class="button">
+              Songs empfehlen
+            </button>
+
+            <div id="music-result" class="stacked-results" aria-live="polite">
+              Wähle deine Stimmung.
+            </div>
+
+          </article>
+
+
+          <!-- FITNESS FINDER -->
+          <article class="feature-card fitness-card">
+
+            <span class="eyebrow">FITNESS FINDER</span>
+
+            <h3>
+              Dein nächstes<br>
+              Aktiv Fitness.
+            </h3>
+
+            <p>
+              Suche das nächstgelegene Studio.
+              Mit Standortfreigabe noch genauer.
+            </p>
+
+            <button id="btn-fitness" class="button">
+              Nächstes Gym finden
+            </button>
+
+            <div id="fitness-result" class="stacked-results" aria-live="polite">
+              Startpunkt: Winterthur.
+            </div>
+
+          </article>
+
+          <!-- LIEBLINGSTIER - GOOGLE BILDERSUCHE -->
+          <article class="feature-card cat-card">
+
+            <span class="eyebrow">MEIN LIEBLINGSTIER</span>
+
+            <h3>
+              Wild. Elegant.<br>
+              Der Ozelot.
+            </h3>
+
+            <p>
+              Entdecke faszinierende Bilder von meinem
+              Lieblingstier über die Google-Bildersuche.
+            </p>
+
+            <button id="btn-tierbilder" class="button">
+              🐆 Ozelot-Bilder entdecken ↗
+            </button>
+
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ===================================== -->
+    <!-- 3. KARTE UND LADESTATIONEN -->
+    <!-- ===================================== -->
+
+    <section class="section section-soft" id="karte-bereich">
+      <div class="container">
+
+        <div class="section-heading">
+          <span class="eyebrow">UNTERWEGS</span>
+          <h2>Alles in deiner Nähe.</h2>
+          <p>
+            Finde Ladestationen und entdecke Orte
+            direkt auf der Karte.
+          </p>
+        </div>
+
+        <div class="map-layout">
+
+          <!-- LADESTATIONEN -->
+          <article class="panel station-panel">
+
+            <h3>5 nächste Ladestationen</h3>
+
+            <p class="muted">
+              Ausgangspunkt: Winterthur oder deine gewählte PLZ
+            </p>
+
+            <div class="inline-form">
+
+              <input id="plz" type="text" inputmode="numeric" maxlength="4" placeholder="PLZ, z. B. 8400"
+                aria-label="Schweizer Postleitzahl">
+
+              <button id="btn-plz" class="button button-small">
+                PLZ suchen
+              </button>
+
+            </div>
+
+            <button id="btn-stations" class="button button-outline">
+              Bei Winterthur suchen
+            </button>
+
+            <div id="stations-result" class="station-results" aria-live="polite">
+              Noch keine Ladestationen geladen.
+            </div>
+
+          </article>
+
+
+          <!-- INTERAKTIVE KARTE -->
+          <article class="panel map-panel">
+
+            <div class="map-header">
+
+              <h3>Deine Karte</h3>
+
+              <div class="inline-form">
+
+                <input id="place" type="text" placeholder="Ort, z. B. Bern" aria-label="Ort suchen">
+
+                <button id="btn-place" class="button button-small">
+                  Ort suchen
+                </button>
+
+              </div>
+
+            </div>
+
+            <div id="map" role="application" aria-label="Interaktive Karte der Schweiz">
+            </div>
+
+            <p id="map-status" class="muted small" aria-live="polite">
+              Karte zentriert auf Winterthur.
+              Klicke auf eine Ladestation für Details.
+            </p>
+
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================== -->
+    <!-- 4. BEWERBUNG -->
+    <!-- ===================================== -->
+
+    <section class="section" id="bewerbung">
+      <div class="bewerbungs-start">
+        <button class="button" type="button"
+          onclick="document.getElementById('bewerbung-dialog').showModal()">
+          Ich möchte mich bewerben
+        </button>
+      </div>
+
+      <!-- Forms -->
+      <dialog id="bewerbung-dialog" aria-labelledby="bewerbung-titel">
+        <button class="close-button" type="button" aria-label="Formular schliessen"
+          onclick="document.getElementById('bewerbung-dialog').close()">&times;</button>
+
+        <form id="bewerbungsformular"   action="https://webhook.site/86df61be-a6b0-4035-94b4-164c1b241e78" method="post" enctype="multipart/form-data">
+          <h2 id="bewerbung-titel">Ausfüllen und Bewerben!</h2>
+
+          <fieldset>
+            <legend>Anrede</legend>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="geschlecht">Geschlecht</label>
+                <select id="geschlecht" name="geschlecht">
+                  <option value="">Gib dein Geschlecht an!</option>
+                  <option value="1">Weiblich</option>
+                  <option value="2">Männlich</option>
+                  <option value="3">Divers</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label for="birthday">Geburtsdatum</label>
+                <input id="birthday" name="birthday" type="date">
+              </div>
+
+              <div class="form-field">
+                <label for="vorname">Vorname</label>
+                <input name="vorname" id="vorname" maxlength="30" required>
+              </div>
+
+              <div class="form-field">
+                <label for="nachname">Nachname</label>
+                <input name="nachname" id="nachname" maxlength="40" required>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Weitere Angaben</legend>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="strasse.nr">Strasse &amp; Nr</label>
+                <input id="strasse.nr" name="strasse" type="text" required>
+              </div>
+
+              <div class="form-field">
+                <label for="plz.ort">PLZ &amp; Ort</label>
+                <input id="plz.ort" name="wohnort" type="text" required>
+              </div>
+
+              <div class="form-field">
+                <label for="mail">E-Mail</label>
+                <input id="mail" name="mail" type="email" required>
+              </div>
+
+              <div class="form-field">
+                <label for="nummer">Handynummer</label>
+                <input id="nummer" name="nummer" type="tel" required>
+              </div>
+
+              <div class="form-field full-width">
+                <label for="kontaktaufnahme">Art der Kontaktaufnahme</label>
+                <select id="kontaktaufnahme" name="kontaktaufnahme">
+                  <option value="">Bitte auswählen</option>
+                  <option value="1">E-Mail</option>
+                  <option value="2">Telefon</option>
+                  <option value="3">Brief</option>
+                </select>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Deine Bewerbung</legend>
+            <div class="form-grid">
+              <div class="form-field full-width">
+                <label for="motivationsschreiben">Dein Motivationsschreiben</label>
+                <textarea id="motivationsschreiben" name="motivationsschreiben" minlength="100"
+                  maxlength="1500" rows="6"></textarea>
+              </div>
+
+              <div class="form-field full-width">
+                <label for="datei">Lade hier deinen Lebenslauf hoch!</label>
+                <input id="datei" name="datei" type="file" accept=".pdf,application/pdf">
+              </div>
+
+              <div class="form-field full-width">
+                <label for="portfolio-url">Link zu deinem Portfolio</label>
+                <input id="portfolio-url" type="url" name="url" placeholder="https://">
+              </div>
+
+              <p>
+                <a href="https://www.tagesschau.de/" target="_blank" rel="noopener noreferrer"
+                  class="form-link">Tagesschau</a> - ein externer Verweis<br>
+                <a href="./Beispiel:HTML_a-Element2.html" class="form-link">Beispielseite</a> - ein interner Verweis
+              </p>
+            </div>
+          </fieldset>
+
+          <div class="form-actions">
+            <button type="button" class="button button-outline"
+              onclick="document.getElementById('bewerbung-dialog').close()">Abbrechen</button>
+            <button type="submit" class="button submit-button">✉ Absenden</button>
+          </div>
+        </form>
+      </dialog>
+    </section>
+
   </main>
-  <footer><div class="container footer-inner"><strong>daily.</strong><span>Ein Lernprojekt mit offenen APIs · Daten: Open-Meteo, CoinGecko, TheCatAPI, BFE, swisstopo, OpenStreetMap, iTunes</span></div></footer>
+
+
+
+  <!-- ===================================== -->
+  <!-- FOOTER -->
+  <!-- ===================================== -->
+
+  <footer>
+    <div class="container footer-inner">
+
+      <strong>daily.</strong>
+
+      <span>
+        Ein Lernprojekt mit offenen APIs ·
+        Daten: Open-Meteo, CoinGecko, TheCatAPI,
+        BFE, swisstopo, OpenStreetMap, iTunes
+      </span>
+
+    </div>
+  </footer>
+
+
+  <!-- ===================================== -->
+  <!-- JAVASCRIPT LIBRARIES -->
+  <!-- ===================================== -->
+
+  <!-- jQuery -->
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+  <!-- Leaflet Karte -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Highcharts Diagramme -->
   <script src="https://code.highcharts.com/highcharts.js"></script>
+
+  <!-- Eigenes JavaScript -->
   <script src="app.js"></script>
+
 </body>
+
 </html>

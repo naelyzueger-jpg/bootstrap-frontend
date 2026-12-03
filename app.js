@@ -325,6 +325,21 @@ function findFitness(lat,lon,origin) {
     }).fail(()=>showError("#fitness-result","Gym-Suche nicht erreichbar. OpenStreetMap/Overpass ist möglicherweise ausgelastet."));
 }
 
+// 8. Lieblingstier - Google-Bildersuche mit GET-Request
+function openAnimalImages() {
+
+  const lieblingstier = "ozelot";
+
+  // Suchbegriff als GET-Parameter übergeben
+  const url = "https://www.google.ch/search?q="
+    + encodeURIComponent(lieblingstier)
+    + "&udm=2";
+
+  // Google-Bildersuche in einem neuen Tab öffnen
+  window.open(url, "_blank", "noopener,noreferrer");
+
+}
+
 $(function(){
   initMap();
   $("#btn-cat").on("click",loadCat);
@@ -337,4 +352,7 @@ $(function(){
   $("#btn-place").on("click",loadPlace);
   $("#plz").on("keydown",e=>{if(e.key==="Enter")loadStationsByPostalCode()});
   $("#place").on("keydown",e=>{if(e.key==="Enter")loadPlace()});
+  $("#btn-cat").on("click", loadCat);
+  $("#btn-tierbilder").on("click", openAnimalImages);
+
 });
